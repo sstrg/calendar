@@ -9,6 +9,8 @@ struct MonthView: View {
     @Binding var selectedDate: Date?
     @Binding var showAddEvent: Bool
     
+    @State private var showEvents = false
+    
     var body: some View {
         VStack(spacing: 12) {
             
@@ -26,6 +28,11 @@ struct MonthView: View {
             .padding()
             
             Spacer()
+        }
+        .sheet(isPresented: $showEvents) {
+            if let date = selectedDate {
+                EventListView(date: date, store: store, calendar: engine.calendar)
+            }
         }
     }
     
@@ -56,7 +63,15 @@ struct MonthView: View {
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
+        
+        // 📖 просмотр
         .onTapGesture {
+            selectedDate = date
+            showEvents = true
+        }
+        
+        // ➕ добавление
+        .onLongPressGesture {
             selectedDate = date
             showAddEvent = true
         }
